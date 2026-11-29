@@ -145,21 +145,54 @@ internal class CumplirOrdenSeleccionModelo
                 var renglonesDeEsta = new List<Almacenes.RenglonOrdenSeleccion>();
                 bool alcanza = true;
 
-                foreach (var renglon in preparacion.Renglones)
+                if (preparacion.Modalidad == Almacenes.ModalidadEmpaquetadoEnum.PaletCerrado)
+                {
+                    // Palet cerrado: un pallet completo, sin nada reservado, con exactamente lo que pide la orden.
+                    string pedido = Contenido(preparacion.Renglones.Select(r => (r.Sku, r.Cantidad)));
+                    var pallet = OrdenarPorPosicion(Almacenes.MercaderiasAlmacen.Mercaderias
+                            .Where(m => m.CodigoCliente == preparacion.CodigoCliente && m.CodigoDeposito == deposito)
+                            .SelectMany(m => m.Ubicaciones.Select(u => (m.Sku, Ubicacion: u)))
+                            .Where(x => x.Ubicacion.CodigoPallet != null), x => x.Ubicacion.Posicion)
+                        .GroupBy(x => x.Ubicacion.CodigoPallet)
+                        .FirstOrDefault(p => Contenido(p.Select(x => (x.Sku, x.Ubicacion.Cantidad))) == pedido
+                            && p.All(x => reservadoConEsta.GetValueOrDefault(
+                                ClaveReserva(preparacion.CodigoCliente, x.Sku, x.Ubicacion.Posicion)) == 0));
+
+                    // Si no está, la orden de preparación sigue "Pendiente".
+                    if (pallet == null)
+                    {
+                        continue;
+                    }
+
+                    foreach (var (sku, ubicacion) in pallet)
+                    {
+                        renglonesDeEsta.Add(new Almacenes.RenglonOrdenSeleccion
+                        {
+                            CodigoCliente = preparacion.CodigoCliente,
+                            Sku = sku,
+                            Posicion = new Almacenes.Posicion
+                            {
+                                Pasillo = ubicacion.Posicion.Pasillo,
+                                Fila = ubicacion.Posicion.Fila,
+                                Nivel = ubicacion.Posicion.Nivel
+                            },
+                            Cantidad = ubicacion.Cantidad,
+                            Descripcion = $"{preparacion.Renglones.First(r => r.Sku == sku).Producto} (pallet {ubicacion.CodigoPallet})"
+                        });
+                        reservadoConEsta[ClaveReserva(preparacion.CodigoCliente, sku, ubicacion.Posicion)] = ubicacion.Cantidad;
+                    }
+                }
+                else foreach (var renglon in preparacion.Renglones)
                 {
                     var mercaderia = Almacenes.MercaderiasAlmacen.Mercaderias.FirstOrDefault(m =>
                         m.CodigoCliente == preparacion.CodigoCliente && m.Sku == renglon.Sku && m.CodigoDeposito == deposito);
                     int falta = renglon.Cantidad;
-                    bool paletCerrado = preparacion.Modalidad == Almacenes.ModalidadEmpaquetadoEnum.PaletCerrado;
 
                     // Se toma de las posiciones en el orden del recorrido; si una no alcanza, se sigue con la próxima.
-                    // Palet cerrado: solo pallets completos (con CodigoPallet) y enteros, sin nada reservado.
                     // Fulfillment: primero los pallets ya desarmados, para no desconsolidar otros sin necesidad.
                     var ubicaciones = mercaderia == null
                         ? new List<Almacenes.UbicacionMercaderia>()
-                        : paletCerrado
-                            ? OrdenarPorPosicion(mercaderia.Ubicaciones.Where(u => u.CodigoPallet != null && EsPalletDeUnSoloSku(u.CodigoPallet)), u => u.Posicion).ToList()
-                            : OrdenarPorPosicion(mercaderia.Ubicaciones.Where(u => u.CodigoPallet == null), u => u.Posicion)
+                        : OrdenarPorPosicion(mercaderia.Ubicaciones.Where(u => u.CodigoPallet == null), u => u.Posicion)
                                 .Concat(OrdenarPorPosicion(mercaderia.Ubicaciones.Where(u => u.CodigoPallet != null), u => u.Posicion))
                                 .ToList();
                     foreach (var ubicacion in ubicaciones)
@@ -171,12 +204,12 @@ internal class CumplirOrdenSeleccionModelo
 
                         string clave = ClaveReserva(preparacion.CodigoCliente, renglon.Sku, ubicacion.Posicion);
                         int libre = ubicacion.Cantidad - reservadoConEsta.GetValueOrDefault(clave);
-                        if (libre <= 0 || (paletCerrado && libre < ubicacion.Cantidad))
+                        if (libre <= 0)
                         {
                             continue;
                         }
 
-                        int tomar = paletCerrado ? ubicacion.Cantidad : Math.Min(libre, falta);
+                        int tomar = Math.Min(libre, falta);
                         renglonesDeEsta.Add(new Almacenes.RenglonOrdenSeleccion
                         {
                             CodigoCliente = preparacion.CodigoCliente,
@@ -194,8 +227,7 @@ internal class CumplirOrdenSeleccionModelo
                         falta -= tomar;
                     }
 
-                    // A palet cerrado los pallets tienen que sumar justo las unidades que comprometió la orden.
-                    if (falta != 0)
+                    if (falta > 0)
                     {
                         alcanza = false;
                         break;
@@ -246,12 +278,13 @@ internal class CumplirOrdenSeleccionModelo
         return generadas;
     }
 
-    // Un pallet puede salir a palet cerrado si tiene un solo SKU: si su código está en una sola ubicación.
-    private static bool EsPalletDeUnSoloSku(string codigoPallet)
+    // Contenido de un pallet o de una orden, con sus SKU ordenados: "ELS-2001 x 20 + ELS-2002 x 10".
+    private static string Contenido(IEnumerable<(string Sku, int Cantidad)> lineas)
     {
-        return Almacenes.MercaderiasAlmacen.Mercaderias
-            .SelectMany(m => m.Ubicaciones)
-            .Count(u => u.CodigoPallet == codigoPallet) == 1;
+        return string.Join(" + ", lineas
+            .GroupBy(l => l.Sku)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => $"{g.Key} x {g.Sum(l => l.Cantidad)}"));
     }
 
     private static string ClaveReserva(string cliente, string sku, Almacenes.Posicion posicion)

@@ -13,6 +13,12 @@
     -2015 | 40
 - Presionar "Generar remito"
 - Verificar: vista previa del remito N° 5003, original y copia.
+- Verificar: el remito detalla los productos de cada orden:
+    - 2014 | 12 paquetes
+    - AND-1003 - Caja de lapiceras x 50: 12 unidades
+    - 2015 | 40 paquetes
+    - TXP-3001 - Remera algodón talle M: 40 unidades
+    - Total de paquetes: 52
 - Cerrar la vista previa
 - Verificar: mensaje "Remito N° 5003 generado. Entregue el original y solicite la firma de la copia"
 - Presionar "Aceptar"

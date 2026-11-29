@@ -193,6 +193,15 @@ internal class EntregaATransportistaModelo
         return Remito;
     }
 
+    // Detalle de SKU de la orden para el remito impreso.
+    public List<string> RenglonesRemito(OrdenEntrega oe)
+    {
+        return Almacenes.OrdenesPreparacionAlmacen.OrdenesPreparacion
+            .First(p => p.Numero == oe.NumeroOrdenPreparacion).Renglones
+            .Select(r => $"{r.Sku} - {r.Producto}: {r.Cantidad} unidades")
+            .ToList();
+    }
+
     // Pasos 14 a 16: registra el cumplido, despacha las órdenes y el egreso de mercadería.
     public void ConfirmarDespacho()
     {

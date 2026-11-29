@@ -1,9 +1,82 @@
 - Iniciar el sistema
+- Presionar "1. Recepción de mercadería"
+- Cliente: Bazar del Sol
+- N° Remito: 0000100099999
+- Transportista: Andes Logistica
+- Nombre y Apellido: Juan Perez
+- Patente: AB123CD
+- Marcar "Pallet armado por el cliente"
+- Verificar: Pallet: PAL-000020
+- SKU / Código: BDS-6001
+- Cant. Contada: 20
+- Cant. Remito: 20
+- Presionar "+ Agregar ítem"
+- SKU / Código: BDS-6002
+- Cant. Contada: 10
+- Cant. Remito: 10
+- Presionar "+ Agregar ítem"
+- Verificar: Detalle de mercadería recibida:
+    - BDS-6001 | Juego de vasos x 6 | 20 | 20 | PAL-000020
+    - BDS-6002 | Sartén antiadherente 24 cm | 10 | 10 | PAL-000020
+- Presionar "Confirmar Recepción"
+- Verificar: mensaje "¿Confirma el registro de la recepción del remito N° 00001-00099999 del cliente Bazar del Sol?"
+- Presionar "Sí"
+- Verificar: mensaje "Orden de recepción N° 1064 registrada con éxito. Estado: Pendiente de almacenamiento
+  Cliente: Bazar del Sol - Remito N° 00001-00099999
+  Transportista: Andes Logistica - Chofer: Juan Perez - Patente: AB123CD"
+- Presionar "Aceptar"
+- Cerrar la pantalla
+- Presionar "2. Ingreso a stock"
+- N° Orden Recepción: 1064
+- Presionar "Buscar"
+- Verificar: Cliente / Origen: Bazar del Sol
+- Verificar: Ítems y SKUs a ubicar:
+    - BDS-6001 | Juego de vasos x 6 (pallet PAL-000020) | 20 | 20
+    - BDS-6002 | Sartén antiadherente 24 cm (pallet PAL-000020) | 10 | 10
+- SKU seleccionado: BDS-6001 - Juego de vasos x 6 (pallet PAL-000020)
+- Cantidad: 20
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 2
+- Presionar "Agregar ubicación"
+- SKU seleccionado: BDS-6002 - Sartén antiadherente 24 cm (pallet PAL-000020)
+- Cantidad: 10
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 2
+- Presionar "Agregar ubicación"
+- Verificar: Ubicaciones asignadas:
+    - BDS-6001 | 20 | A - 02 - 2
+    - BDS-6002 | 10 | A - 02 - 2
+- Presionar "Confirmar ingreso"
+- Verificar: mensaje "Mercadería ingresada a stock con éxito"
+- Presionar "Aceptar"
+- Cerrar la pantalla
+- Presionar "1. Registrar orden de preparación"
+- Cliente: Bazar del Sol
+- Depósito: Mendoza
+- Modalidad de empaquetado: Palet cerrado
+- Producto a retirar: Juego de vasos x 6
+- Cantidad: 20
+- Presionar "Agregar a la orden"
+- Producto a retirar: Sartén antiadherente 24 cm
+- Cantidad: 10
+- Presionar "Agregar a la orden"
+- Verificar: la orden:
+    - BDS-6001 | Juego de vasos x 6 | 20 unidades
+    - BDS-6002 | Sartén antiadherente 24 cm | 10 unidades
+- Nombre: Martin Sosa
+- DNI: 35444555
+- Empresa de transporte: Andes Logistica
+- Presionar "Confirmar orden"
+- Verificar: mensaje "Orden de preparación guardada con éxito"
+- Presionar "Aceptar"
+- Cerrar la pantalla
 - Presionar "2. Cumplir orden de selección"
 - Verificar: Orden de selección: 1002
 - Verificar: Fecha: fecha del día (dd/MM/yy)
 - Verificar: Mercadería a bajar:
-    -A-01-4 | ELS-2001 | Licuadora 600 W | 5
+    - A-01-4 | ELS-2001 | Licuadora 600 W | 5
 - Presionar "Confirmar entrega a Preparación"
 - Verificar: mensaje "¿Confirma que entregó a Preparación toda la mercadería de la orden de selección N° 1002?"
 - Presionar "No"
@@ -14,23 +87,39 @@
 - Presionar "Aceptar"
 - Verificar: Orden de selección: 1003
 - Verificar: Mercadería a bajar:
-    -A-01-2 | AND-1001 | Resma papel A4 500 hojas | 10
-    -A-01-4 | ELS-2001 | Licuadora 600 W | 6
+    - A-01-2 | AND-1001 | Resma papel A4 500 hojas | 10
+    - A-01-4 | ELS-2001 | Licuadora 600 W | 6
 - Presionar "Confirmar entrega a Preparación"
 - Presionar "Sí"
 - Verificar: mensaje "Orden de selección N° 1003 cumplida"
 - Presionar "Aceptar"
 - Verificar: Orden de selección: 1004
+- Repetir 7 veces (órdenes 1004, 1005, 1009, 1010, 1011, 1012 y 1013):
+    - Presionar "Confirmar entrega a Preparación"
+    - Presionar "Sí"
+    - Presionar "Aceptar"
+- Verificar: Orden de selección: 1014
+- Verificar: Mercadería a bajar:
+    - A-02-2 | BDS-6001 | Juego de vasos x 6 (pallet PAL-000020) | 20
+    - A-02-2 | BDS-6002 | Sartén antiadherente 24 cm (pallet PAL-000020) | 10
+- Presionar "Confirmar entrega a Preparación"
+- Verificar: mensaje "¿Confirma que entregó a Preparación toda la mercadería de la orden de selección N° 1014?"
+- Presionar "Sí"
+- Verificar: mensaje "Orden de selección N° 1014 cumplida"
+- Presionar "Aceptar"
+- Verificar: Orden de selección: 1015
 - Cerrar la pantalla
 - Finalizar
 - Verificar:
     -OrdenesSeleccion.json:
-        -Registro 1002: Estado Cumplida, FechaHoraCumplida del día, UsuarioCumplida del operario
-        -Registro 1003: Estado Cumplida, FechaHoraCumplida del día, UsuarioCumplida del operario
-        -Nuevo registro: Numero 1014, CodigoDeposito GBA, Estado Pendiente, OrdenesPreparacion [2001], Renglones: AND-1001 A-01-1 Cantidad 6 y AND-1001 A-01-2 Cantidad 4
+        -Registros 1002, 1003 y 1014: Estado Cumplida, FechaHoraCumplida del día, UsuarioCumplida del operario
+        -Nuevo registro: Numero 1014, CodigoDeposito MDZ, OrdenesPreparacion [2033], Renglones: BDS-6001 A-02-2 Cantidad 20 y BDS-6002 A-02-2 Cantidad 10
+        -Nuevo registro: Numero 1015, CodigoDeposito GBA, Estado Pendiente, OrdenesPreparacion [2001], Renglones: AND-1001 A-01-1 Cantidad 6 y AND-1001 A-01-2 Cantidad 4
     -OrdenesPreparacion.json:
-        -Registro 2001: Estado EnPreparacion
-        -Registros 2002, 2007 y 2008: OrdenSeleccionCumplida true
+        -Registros 2001 y 2033: Estado EnPreparacion
+        -Registros 2002, 2007, 2008 y 2033: OrdenSeleccionCumplida true
     -Mercaderias.json:
-        -ELS-2001 en GBA: A-01-4 Cantidad 7, CantidadFisica 7, CantidadComprometida 5, CantidadDisponible 2
-        -AND-1001 en GBA: A-01-2 Cantidad 10 y CodigoPallet null, CantidadFisica 28, CantidadComprometida 25, CantidadDisponible 3
+        -ELS-2001 en GBA: A-01-4 Cantidad 2, CantidadFisica 2, CantidadComprometida 0, CantidadDisponible 2
+        -AND-1001 en GBA: A-01-2 Cantidad 7 y CodigoPallet null, CantidadFisica 13, CantidadComprometida 10, CantidadDisponible 3
+        -BDS-6001 en MDZ: sin la ubicación A-02-2, A-01-1 Cantidad 36 y CodigoPallet null, CantidadFisica 60, CantidadComprometida 0, CantidadDisponible 60
+        -BDS-6002 en MDZ: sin la ubicación A-02-2, A-01-2 Cantidad 18 y CodigoPallet null, CantidadFisica 30, CantidadComprometida 0, CantidadDisponible 30

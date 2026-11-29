@@ -94,6 +94,11 @@ namespace GrupoE.EntregaATransportista
                     g.DrawString(orden.NumeroOrdenPreparacion.ToString(), fuente, Brushes.Black, x, y);
                     g.DrawString(orden.CantidadPaquetes.ToString(), fuente, Brushes.Black, x + 250, y);
                     y += renglon;
+                    foreach (string detalle in modelo.RenglonesRemito(orden))
+                    {
+                        g.DrawString(detalle, fuente, Brushes.Black, x + 20, y);
+                        y += renglon;
+                    }
                 }
                 y += renglon;
                 g.DrawString($"Total de paquetes: {modelo.OrdenesAEntregar.Sum(o => o.CantidadPaquetes)}", fuente, Brushes.Black, x, y);

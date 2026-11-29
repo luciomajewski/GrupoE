@@ -120,6 +120,21 @@ namespace GrupoE.RegistrarOrdenDePreparacion
             textcantretirar.Clear();
         }
 
+        // Botón "Eliminar selección": quita de la orden solo el producto seleccionado.
+        private void btneliminar_Click(object? sender, EventArgs e)
+        {
+            int indice = listordenact.SelectedIndices.Count > 0 ? listordenact.SelectedIndices[0] : -1;
+
+            string? error = modelo.EliminarProducto(indice);
+            if (error != null)
+            {
+                MessageBox.Show(error, Text, MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            listordenact.Items.RemoveAt(indice);
+        }
+
         private void btnconfirmar_Click(object? sender, EventArgs e)
         {
             int? dni = int.TryParse(textDNI.Text, out int dniIngresado) ? dniIngresado : null;

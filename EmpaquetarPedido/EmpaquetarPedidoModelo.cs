@@ -75,7 +75,7 @@ internal class EmpaquetarPedidoModelo
         };
 
         // Se guarda en Datos: la orden de entrega pendiente (CantidadPaquetes = total de unidades de todos
-        // los productos de la orden) y la orden de preparación queda Preparada. El transportista que
+        // los productos de la orden; a palet cerrado es 1, porque cada orden es un pallet) y la orden de preparación queda Preparada. El transportista que
         // retira sale de la orden de preparación.
         var preparacionEntidad = Almacenes.OrdenesPreparacionAlmacen.OrdenesPreparacion.First(o => o.Numero == OrdenActual.Numero);
         var fechaHora = new DateTime(ahora.Year, ahora.Month, ahora.Day, ahora.Hour, ahora.Minute, ahora.Second);
@@ -85,7 +85,9 @@ internal class EmpaquetarPedidoModelo
             NumeroOrdenPreparacion = ordenEntrega.NumeroOrdenPreparacion,
             FechaHora = fechaHora,
             Usuario = Usuario,
-            CantidadPaquetes = preparacionEntidad.Renglones.Sum(r => r.Cantidad),
+            CantidadPaquetes = preparacionEntidad.Modalidad == Almacenes.ModalidadEmpaquetadoEnum.PaletCerrado
+                ? 1
+                : preparacionEntidad.Renglones.Sum(r => r.Cantidad),
             Estado = Almacenes.EstadoOrdenEntregaEnum.Pendiente,
             FechaHoraDespacho = null,
             NombreTransportista = preparacionEntidad.NombreTransportista,

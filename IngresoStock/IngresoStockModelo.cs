@@ -124,13 +124,36 @@ namespace GrupoE.IngresoStock
                 return "La cantidad a ubicar no puede ser mayor a la cantidad pendiente recepcionada";
             }
 
-            // Solo se ubica en posiciones libres o con mercadería del mismo cliente.
-            bool ocupadaPorOtroCliente = Almacenes.MercaderiasAlmacen.Mercaderias.Any(m =>
-                m.CodigoDeposito == clienteEntidad.CodigoDeposito && m.CodigoCliente != clienteEntidad.Codigo
+            // Solo se ubica en posiciones libres: cada posición guarda un solo pallet.
+            bool ocupada = Almacenes.MercaderiasAlmacen.Mercaderias.Any(m =>
+                m.CodigoDeposito == clienteEntidad.CodigoDeposito
                 && m.Ubicaciones.Any(u => u.Cantidad > 0 && u.Posicion.Pasillo == Pasillo && u.Posicion.Fila == Fila && u.Posicion.Nivel == Nivel));
-            if (ocupadaPorOtroCliente)
+            if (ocupada)
             {
-                return $"La posición {Pasillo}-{Fila}-{Nivel} ya está ocupada con mercadería de otro cliente";
+                return $"La posición {Pasillo}-{Fila}-{Nivel} ya está ocupada. Elija una posición libre";
+            }
+
+            // En este ingreso tampoco se mezclan pallets en una posición (las líneas sueltas sí pueden ir juntas).
+            string? PalletDe(ItemOrdenRecepcion item) => ordenEntidad.Items[Items.IndexOf(item)].CodigoPallet;
+            string? pallet = PalletDe(SkuSeleccionado);
+            if (Ubicaciones.Any(u => u.Pasillo == Pasillo && u.Fila == Fila && u.Nivel == Nivel && PalletDe(u.Item) != pallet))
+            {
+                return $"La posición {Pasillo}-{Fila}-{Nivel} ya está asignada a otro pallet. Elija una posición libre";
+            }
+
+            // Un pallet armado por el cliente se guarda entero en una sola posición.
+            if (pallet != null)
+            {
+                if (cantidad != SkuSeleccionado.CantidadAUbicar)
+                {
+                    return $"El pallet {pallet} se guarda entero: ubique las {SkuSeleccionado.CantidadAUbicar} unidades de {SkuSeleccionado.Sku} juntas";
+                }
+
+                AsignacionUbicacion? delMismoPallet = Ubicaciones.FirstOrDefault(u => PalletDe(u.Item) == pallet);
+                if (delMismoPallet != null && (delMismoPallet.Pasillo != Pasillo || delMismoPallet.Fila != Fila || delMismoPallet.Nivel != Nivel))
+                {
+                    return $"El pallet {pallet} se guarda entero: ubíquelo en la posición {delMismoPallet.Pasillo}-{delMismoPallet.Fila}-{delMismoPallet.Nivel}";
+                }
             }
 
             // Si el SKU ya tiene esa misma posición, se suma la cantidad

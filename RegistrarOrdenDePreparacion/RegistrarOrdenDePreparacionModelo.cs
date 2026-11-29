@@ -65,8 +65,7 @@ internal class RegistrarOrdenDePreparacionModelo
             .Select(p => new Producto { Sku = p.Sku, Nombre = p.Descripcion, StockMinimoContratado = p.StockMinimoContratado, UnidadesPorPalet = 0 })
             .ToList();
 
-        // Solo los depósitos donde el cliente tiene mercadería, con su stock disponible (físico - comprometido)
-        // y la cantidad de pallets completos que puede retirar a palet cerrado.
+        // Solo los depósitos donde el cliente tiene mercadería, con su stock disponible (físico - comprometido).
         foreach (var depositoEntidad in Almacenes.DepositosAlmacen.Depositos)
         {
             var stock = Almacenes.MercaderiasAlmacen.Mercaderias
@@ -74,7 +73,6 @@ internal class RegistrarOrdenDePreparacionModelo
                 .Select(m => new StockProducto
                 {
                     Producto = productos.First(p => p.Sku == m.Sku),
-                    CantidadPalets = PalletsLibres(m).Count,
                     UnidadesSueltas = m.CantidadDisponible
                 })
                 .ToList();
@@ -90,65 +88,45 @@ internal class RegistrarOrdenDePreparacionModelo
 
     private string codigoCliente = "";
 
-    // Pallets completos (con CodigoPallet) que el cliente puede pedir a palet cerrado, en el orden en que se toman
-    // (por posición). Se descartan los que ya tienen unidades en una orden de selección pendiente, los que ya pidieron
-    // otras órdenes de preparación a palet cerrado todavía pendientes, y los que no entran en el stock disponible.
-    private static List<Almacenes.UbicacionMercaderia> PalletsLibres(Almacenes.MercaderiaEntidad mercaderia)
+    // Contenido de cada pallet completo (con CodigoPallet) que el cliente puede pedir a palet cerrado en el depósito.
+    // Se descartan los que ya tienen unidades en una orden de selección pendiente y uno por cada orden de
+    // preparación a palet cerrado todavía pendiente que pidió ese mismo contenido.
+    private static List<string> PalletsLibres(string cliente, string deposito)
     {
         var reservadas = Almacenes.OrdenesSeleccionAlmacen.OrdenesSeleccion
-            .Where(s => s.Estado == Almacenes.EstadoOrdenSeleccionEnum.Pendiente && s.CodigoDeposito == mercaderia.CodigoDeposito)
+            .Where(s => s.Estado == Almacenes.EstadoOrdenSeleccionEnum.Pendiente && s.CodigoDeposito == deposito)
             .SelectMany(s => s.Renglones)
-            .Where(r => r.CodigoCliente == mercaderia.CodigoCliente && r.Sku == mercaderia.Sku)
-            .Select(r => $"{r.Posicion.Pasillo}-{r.Posicion.Fila}-{r.Posicion.Nivel}")
+            .Where(r => r.CodigoCliente == cliente)
+            .Select(r => $"{r.Sku}|{r.Posicion.Pasillo}-{r.Posicion.Fila}-{r.Posicion.Nivel}")
+            .ToHashSet();
+
+        var libres = Almacenes.MercaderiasAlmacen.Mercaderias
+            .Where(m => m.CodigoCliente == cliente && m.CodigoDeposito == deposito)
+            .SelectMany(m => m.Ubicaciones.Select(u => (m.Sku, Ubicacion: u)))
+            .Where(x => x.Ubicacion.CodigoPallet != null)
+            .GroupBy(x => x.Ubicacion.CodigoPallet)
+            .Where(p => !p.Any(x => reservadas.Contains(
+                $"{x.Sku}|{x.Ubicacion.Posicion.Pasillo}-{x.Ubicacion.Posicion.Fila}-{x.Ubicacion.Posicion.Nivel}")))
+            .Select(p => Contenido(p.Select(x => (x.Sku, x.Ubicacion.Cantidad))))
             .ToList();
 
-        var completos = mercaderia.Ubicaciones
-            .Where(u => u.CodigoPallet != null && EsPalletDeUnSoloSku(u.CodigoPallet)
-                        && !reservadas.Contains($"{u.Posicion.Pasillo}-{u.Posicion.Fila}-{u.Posicion.Nivel}"))
-            .OrderBy(u => u.Posicion.Pasillo.Length).ThenBy(u => u.Posicion.Pasillo, StringComparer.Ordinal)
-            .ThenBy(u => u.Posicion.Fila.Length).ThenBy(u => u.Posicion.Fila, StringComparer.Ordinal)
-            .ThenBy(u => u.Posicion.Nivel.Length).ThenBy(u => u.Posicion.Nivel, StringComparer.Ordinal)
-            .ToList();
-
-        // Las órdenes a palet cerrado pendientes se quedan con los primeros pallets, en el mismo orden
-        // en que después los toma el corte que genera las órdenes de selección.
-        var pedidas = Almacenes.OrdenesPreparacionAlmacen.OrdenesPreparacion
-            .Where(p => p.Estado == Almacenes.EstadoOrdenPreparacionEnum.Pendiente
-                        && p.Modalidad == Almacenes.ModalidadEmpaquetadoEnum.PaletCerrado
-                        && p.CodigoCliente == mercaderia.CodigoCliente && p.CodigoDeposito == mercaderia.CodigoDeposito)
-            .OrderBy(p => p.FechaRetiro).ThenBy(p => p.Numero)
-            .SelectMany(p => p.Renglones.Where(r => r.Sku == mercaderia.Sku));
-        foreach (var renglon in pedidas)
+        foreach (var pedida in Almacenes.OrdenesPreparacionAlmacen.OrdenesPreparacion
+                     .Where(p => p.Estado == Almacenes.EstadoOrdenPreparacionEnum.Pendiente
+                                 && p.Modalidad == Almacenes.ModalidadEmpaquetadoEnum.PaletCerrado
+                                 && p.CodigoCliente == cliente && p.CodigoDeposito == deposito))
         {
-            int unidades = 0;
-            while (unidades < renglon.Cantidad && completos.Count > 0)
-            {
-                unidades += completos[0].Cantidad;
-                completos.RemoveAt(0);
-            }
-        }
-
-        // Solo los pallets cuyas unidades entran en el stock disponible (lo que no está comprometido).
-        var libres = new List<Almacenes.UbicacionMercaderia>();
-        int acumulado = 0;
-        foreach (var pallet in completos)
-        {
-            if (acumulado + pallet.Cantidad > mercaderia.CantidadDisponible)
-            {
-                break;
-            }
-            acumulado += pallet.Cantidad;
-            libres.Add(pallet);
+            libres.Remove(Contenido(pedida.Renglones.Select(r => (r.Sku, r.Cantidad))));
         }
         return libres;
     }
 
-    // Un pallet puede salir a palet cerrado si tiene un solo SKU: si su código está en una sola ubicación.
-    private static bool EsPalletDeUnSoloSku(string codigoPallet)
+    // Contenido de un pallet o de una orden, con sus SKU ordenados: "ELS-2001 x 20 + ELS-2002 x 10".
+    private static string Contenido(IEnumerable<(string Sku, int Cantidad)> lineas)
     {
-        return Almacenes.MercaderiasAlmacen.Mercaderias
-            .SelectMany(m => m.Ubicaciones)
-            .Count(u => u.CodigoPallet == codigoPallet) == 1;
+        return string.Join(" + ", lineas
+            .GroupBy(l => l.Sku)
+            .OrderBy(g => g.Key, StringComparer.Ordinal)
+            .Select(g => $"{g.Key} x {g.Sum(l => l.Cantidad)}"));
     }
 
     private Almacenes.MercaderiaEntidad MercaderiaDe(Producto producto)
@@ -162,7 +140,8 @@ internal class RegistrarOrdenDePreparacionModelo
 
     public DateTime FechaMinimaRetiro => DateTime.Today;
 
-    public string UnidadDeCantidad => Modalidad == ModalidadEmpaquetado.PaletCerrado ? "palets" : "unidades";
+    // Las dos modalidades se piden en unidades por SKU; a palet cerrado, la orden es el contenido de un pallet.
+    public string UnidadDeCantidad => "unidades";
 
     public List<Producto> ProductosDisponibles =>
         DepositoSeleccionado?.Stock.Select(s => s.Producto).ToList() ?? new List<Producto>();
@@ -229,9 +208,7 @@ internal class RegistrarOrdenDePreparacionModelo
         StockProducto? stock = DepositoSeleccionado.Stock.Find(s => s.Producto == producto);
         ItemOrden? item = ItemsOrden.Find(i => i.Producto == producto);
         int cantidadYaEnOrden = item?.Cantidad ?? 0;
-        int cantidadDisponible = Modalidad == ModalidadEmpaquetado.PaletCerrado
-            ? stock?.CantidadPalets ?? 0
-            : stock?.CantidadUnidades ?? 0;
+        int cantidadDisponible = stock?.CantidadUnidades ?? 0;
 
         if (cantidadDisponible < cantidadYaEnOrden + cantidad.Value)
         {
@@ -247,6 +224,18 @@ internal class RegistrarOrdenDePreparacionModelo
             item.Cantidad += cantidad.Value;
         }
 
+        return null;
+    }
+
+    // Quita de la orden el producto seleccionado en la lista. Devuelve el error a mostrar, o null si se quitó.
+    public string? EliminarProducto(int indice)
+    {
+        if (indice < 0 || indice >= ItemsOrden.Count)
+        {
+            return "Seleccione el producto que desea eliminar de la orden";
+        }
+
+        ItemsOrden.RemoveAt(indice);
         return null;
     }
 
@@ -269,6 +258,22 @@ internal class RegistrarOrdenDePreparacionModelo
             return "Error: la orden de preparación debe contener al menos 1 producto";
         }
 
+        // Palet cerrado: tiene que haber un pallet completo con exactamente lo pedido (todos sus SKU y cantidades).
+        if (Modalidad == ModalidadEmpaquetado.PaletCerrado)
+        {
+            var depositoEntidad = Almacenes.DepositosAlmacen.Depositos.First(d => d.Nombre == DepositoSeleccionado.Nombre);
+            var libres = PalletsLibres(codigoCliente, depositoEntidad.Codigo);
+            if (!libres.Contains(Contenido(ItemsOrden.Select(i => (i.Producto.Sku, i.Cantidad)))))
+            {
+                return "Error: no hay un pallet completo con exactamente los productos y cantidades de la orden. "
+                    + "Pida el contenido completo de un pallet (uno por orden) o elija Fulfillment." + Environment.NewLine
+                    + (libres.Count == 0
+                        ? "No hay pallets completos disponibles en este depósito."
+                        : "Pallets disponibles:" + Environment.NewLine
+                          + string.Join(Environment.NewLine, libres.Order().Select(l => "- " + l)));
+            }
+        }
+
         return null;
     }
 
@@ -276,19 +281,11 @@ internal class RegistrarOrdenDePreparacionModelo
     {
         var mensajes = new List<string>();
 
-        // Unidades de cada producto: a palet cerrado son las de los pallets completos que se le asignan
-        // (los primeros libres por posición); en fulfillment, las pedidas.
-        var unidadesPorItem = new Dictionary<ItemOrden, int>();
         foreach (ItemOrden item in ItemsOrden)
         {
             var mercaderia = MercaderiaDe(item.Producto);
-            int unidades = Modalidad == ModalidadEmpaquetado.PaletCerrado
-                ? PalletsLibres(mercaderia).Take(item.Cantidad).Sum(u => u.Cantidad)
-                : item.Cantidad;
-            unidadesPorItem[item] = unidades;
-
             if (item.Producto.StockMinimoContratado != null
-                && mercaderia.CantidadDisponible - unidades < item.Producto.StockMinimoContratado)
+                && mercaderia.CantidadDisponible - item.Cantidad < item.Producto.StockMinimoContratado)
             {
                 mensajes.Add($"Advertencia: El producto {item.Producto.Nombre} ha quedado por debajo del límite establecido, por favor generar un nuevo ingreso de este");
             }
@@ -323,13 +320,13 @@ internal class RegistrarOrdenDePreparacionModelo
             ordenEntidad.Renglones.Add(new Almacenes.RenglonOrdenPreparacion
             {
                 Sku = item.Producto.Sku,
-                Cantidad = unidadesPorItem[item],
+                Cantidad = item.Cantidad,
                 Producto = item.Producto.Nombre
             });
 
             var mercaderia = Almacenes.MercaderiasAlmacen.Mercaderias.First(m => m.CodigoCliente == clienteEntidad.Codigo
                 && m.CodigoDeposito == depositoEntidad.Codigo && m.Sku == item.Producto.Sku);
-            mercaderia.CantidadComprometida += unidadesPorItem[item];
+            mercaderia.CantidadComprometida += item.Cantidad;
             mercaderia.CantidadDisponible = mercaderia.CantidadFisica - mercaderia.CantidadComprometida;
         }
 
@@ -337,12 +334,11 @@ internal class RegistrarOrdenDePreparacionModelo
         Almacenes.OrdenesPreparacionAlmacen.Guardar();
         Almacenes.MercaderiasAlmacen.Guardar();
 
-        // El stock que muestra la pantalla se vuelve a calcular: unidades disponibles y pallets libres.
+        // El stock que muestra la pantalla se vuelve a calcular: unidades disponibles.
         foreach (StockProducto stock in DepositoSeleccionado!.Stock)
         {
             var mercaderia = MercaderiaDe(stock.Producto);
             stock.UnidadesSueltas = mercaderia.CantidadDisponible;
-            stock.CantidadPalets = PalletsLibres(mercaderia).Count;
         }
 
         mensajes.Add("Orden de preparación guardada con éxito");

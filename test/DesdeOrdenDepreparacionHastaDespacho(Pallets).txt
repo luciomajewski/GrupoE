@@ -4,28 +4,125 @@
 - Presionar F5
 - Verificar: se abre la ventana "Pampazon S.A. - Gestión de depósito".
 
-===== PANTALLA 1 de 4: REGISTRAR ORDEN DE PREPARACIÓN =====
+===== PANTALLA 1 de 6: RECEPCIÓN DE MERCADERÍA =====
+- Presionar "1. Recepción de mercadería"
+- Cliente: Bazar del Sol
+- N° Remito: 0000100099999
+- Transportista: Andes Logistica
+- Nombre y Apellido: Juan Perez
+- Patente: AB123CD
+- Marcar "Pallet armado por el cliente"
+- Verificar: Pallet: PAL-000020
+- SKU / Código: BDS-6001
+- Cant. Contada: 20
+- Cant. Remito: 20
+- Presionar "+ Agregar ítem"
+- SKU / Código: BDS-6002
+- Cant. Contada: 10
+- Cant. Remito: 10
+- Presionar "+ Agregar ítem"
+- Verificar: Detalle de mercadería recibida:
+    - BDS-6001 | Juego de vasos x 6 | 20 | 20 | PAL-000020
+    - BDS-6002 | Sartén antiadherente 24 cm | 10 | 10 | PAL-000020
+- Presionar "Confirmar Recepción"
+- Verificar: mensaje "¿Confirma el registro de la recepción del remito N° 00001-00099999 del cliente Bazar del Sol?"
+- Presionar "Sí"
+- Verificar: mensaje "Orden de recepción N° 1064 registrada con éxito. Estado: Pendiente de almacenamiento
+  Cliente: Bazar del Sol - Remito N° 00001-00099999
+  Transportista: Andes Logistica - Chofer: Juan Perez - Patente: AB123CD"
+- Presionar "Aceptar"
+- Cerrar la pantalla
+
+===== PANTALLA 2 de 6: INGRESO A STOCK =====
+- Presionar "2. Ingreso a stock"
+- N° Orden Recepción: 1064
+- Presionar "Buscar"
+- Verificar: Cliente / Origen: Bazar del Sol
+- Verificar: Ítems y SKUs a ubicar:
+    - BDS-6001 | Juego de vasos x 6 (pallet PAL-000020) | 20 | 20
+    - BDS-6002 | Sartén antiadherente 24 cm (pallet PAL-000020) | 10 | 10
+- SKU seleccionado: BDS-6001 - Juego de vasos x 6 (pallet PAL-000020)
+- Cantidad: 20
+- Pasillo/Rack (X): A
+- Fila (Y): 01
+- Nivel/Altura (Z): 1
+- Presionar "Agregar ubicación"
+- Verificar: mensaje "La posición A-01-1 ya está ocupada. Elija una posición libre"
+- Presionar "Aceptar"
+- SKU seleccionado: BDS-6001 - Juego de vasos x 6 (pallet PAL-000020)
+- Cantidad: 15
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 2
+- Presionar "Agregar ubicación"
+- Verificar: mensaje "El pallet PAL-000020 se guarda entero: ubique las 20 unidades de BDS-6001 juntas"
+- Presionar "Aceptar"
+- SKU seleccionado: BDS-6001 - Juego de vasos x 6 (pallet PAL-000020)
+- Cantidad: 20
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 2
+- Presionar "Agregar ubicación"
+- SKU seleccionado: BDS-6002 - Sartén antiadherente 24 cm (pallet PAL-000020)
+- Cantidad: 10
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 3
+- Presionar "Agregar ubicación"
+- Verificar: mensaje "El pallet PAL-000020 se guarda entero: ubíquelo en la posición A-02-2"
+- Presionar "Aceptar"
+- SKU seleccionado: BDS-6002 - Sartén antiadherente 24 cm (pallet PAL-000020)
+- Cantidad: 10
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 2
+- Presionar "Agregar ubicación"
+- Verificar: Ubicaciones asignadas:
+    - BDS-6001 | 20 | A - 02 - 2
+    - BDS-6002 | 10 | A - 02 - 2
+- Presionar "Confirmar ingreso"
+- Verificar: mensaje "Mercadería ingresada a stock con éxito"
+- Presionar "Aceptar"
+- Cerrar la pantalla
+
+===== PANTALLA 3 de 6: REGISTRAR ORDEN DE PREPARACIÓN =====
 - Presionar "1. Registrar orden de preparación"
 - Cliente: Bazar del Sol
 - Depósito: Mendoza
-- Modalidad de empaquetado: marcar "Palet cerrado"
-- Producto a retirar: Sartén antiadherente 24 cm
-- Cantidad: 2
+- Modalidad de empaquetado: Palet cerrado
+- Verificar: Datos para el etiquetado no está visible.
+- Producto a retirar: Juego de vasos x 6
+- Cantidad: 81
 - Presionar "Agregar a la orden"
 - Verificar: mensaje "Error: Stock insuficiente"
 - Presionar "Aceptar"
-- Cantidad: 1
+- Producto a retirar: Juego de vasos x 6
+- Cantidad: 20
 - Presionar "Agregar a la orden"
-- Verificar: la lista muestra BDS-6002 | Sartén antiadherente 24 cm | 1 palets
+- Verificar: la orden:
+    - BDS-6001 | Juego de vasos x 6 | 20 unidades
 - Nombre: Martin Sosa
 - DNI: 35444555
 - Empresa de transporte: Andes Logistica
 - Presionar "Confirmar orden"
+- Verificar: mensaje "Error: no hay un pallet completo con exactamente los productos y cantidades de la orden. Pida el contenido completo de un pallet (uno por orden) o elija Fulfillment.
+  Pallets disponibles:
+  - BDS-6001 x 20 + BDS-6002 x 10
+  - BDS-6001 x 24
+  - BDS-6002 x 12"
+- Presionar "Aceptar"
+- Producto a retirar: Sartén antiadherente 24 cm
+- Cantidad: 10
+- Presionar "Agregar a la orden"
+- Verificar: la orden:
+    - BDS-6001 | Juego de vasos x 6 | 20 unidades
+    - BDS-6002 | Sartén antiadherente 24 cm | 10 unidades
+- Presionar "Confirmar orden"
 - Verificar: mensaje "Orden de preparación guardada con éxito"
 - Presionar "Aceptar"
-- Cerrar la ventana "Registrar orden de preparación" con la X
+- Cerrar la pantalla
 
-===== PANTALLA 2 de 4: CUMPLIR ORDEN DE SELECCIÓN =====
+===== PANTALLA 4 de 6: CUMPLIR ORDEN DE SELECCIÓN =====
 - Presionar "2. Cumplir orden de selección"
 - Verificar: Orden de selección: 1002
 - Repetir 9 veces (órdenes 1002, 1003, 1004, 1005, 1009, 1010, 1011, 1012 y 1013):
@@ -34,16 +131,17 @@
     - Presionar "Aceptar"
 - Verificar: Orden de selección: 1014
 - Verificar: Mercadería a bajar:
-    - A-01-4 | BDS-6002 | Sartén antiadherente 24 cm | 12
+    - A-02-2 | BDS-6001 | Juego de vasos x 6 (pallet PAL-000020) | 20
+    - A-02-2 | BDS-6002 | Sartén antiadherente 24 cm (pallet PAL-000020) | 10
 - Presionar "Confirmar entrega a Preparación"
 - Verificar: mensaje "¿Confirma que entregó a Preparación toda la mercadería de la orden de selección N° 1014?"
 - Presionar "Sí"
 - Verificar: mensaje "Orden de selección N° 1014 cumplida"
 - Presionar "Aceptar"
 - Verificar: Orden de selección: 1015
-- Cerrar la ventana "Cumplir orden de selección" con la X
+- Cerrar la pantalla
 
-===== PANTALLA 3 de 4: EMPAQUETAR PEDIDO =====
+===== PANTALLA 5 de 6: EMPAQUETAR PEDIDO =====
 - Presionar "3. Empaquetar pedido"
 - Verificar: Orden de prep. N° 2002
 - Repetir 21 veces (órdenes 2002, 2003, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031 y 2032):
@@ -52,7 +150,8 @@
     - Presionar "Aceptar"
 - Verificar: Orden de prep. N° 2033
 - Verificar: Productos a preparar:
-    - BDS-6002 | 12 | Palé cerrado
+    - BDS-6001 | 20 | Palé cerrado
+    - BDS-6002 | 10 | Palé cerrado
 - Presionar "Confirmar ingreso"
 - Verificar: mensaje "¿Confirma que la orden de preparación N° 2033 quedó empaquetada completa y desea generar la orden de entrega?"
 - Presionar "Sí"
@@ -61,18 +160,23 @@
 - Verificar: mensaje "No hay órdenes para preparar"
 - Presionar "Aceptar"
 - Verificar: Sin órdenes para preparar
-- Cerrar la ventana "Empaquetar pedido y generar orden de entrega" con la X
+- Cerrar la pantalla
 
-===== PANTALLA 4 de 4: ENTREGA A TRANSPORTISTA =====
+===== PANTALLA 6 de 6: ENTREGA A TRANSPORTISTA =====
 - Presionar "4. Entrega a transportista"
 - DNI: 35444555
 - Presionar "Buscar"
 - Verificar: Transportista: Martin Sosa
 - Verificar: Detalle de la entrega:
-    - 2033 | 12
+    - 2033 | 1
 - Presionar "Generar remito"
 - Verificar: vista previa del remito N° 5003, original y copia.
-- Cerrar la vista previa con la X
+- Verificar: el remito detalla los productos de cada orden:
+    - 2033 | 1 paquetes
+    - BDS-6001 - Juego de vasos x 6: 20 unidades
+    - BDS-6002 - Sartén antiadherente 24 cm: 10 unidades
+    - Total de paquetes: 1
+- Cerrar la vista previa
 - Verificar: mensaje "Remito N° 5003 generado. Entregue el original y solicite la firma de la copia"
 - Presionar "Aceptar"
 - Marcar "Remito firmado"
@@ -81,22 +185,26 @@
 - Presionar "Sí"
 - Verificar: mensaje "Despacho confirmado. Remito N° 5003"
 - Presionar "Aceptar"
-- Cerrar la ventana "Entrega a transportista" con la X
+- Cerrar la pantalla
 
 ===== FIN =====
 - Cerrar la ventana "Pampazon S.A. - Gestión de depósito" con la X
 - Finalizar
 - Abrir la carpeta GrupoE\bin\Debug\net10.0-windows\Datos
 - Verificar:
-    - OrdenesPreparacion.json:
-        - Registro 2033: CodigoCliente CLI-005, CodigoDeposito MDZ, Modalidad PaletCerrado, Renglones: BDS-6002 Cantidad 12, Estado Cumplida
-    - OrdenesSeleccion.json:
-        - Registro 1014: CodigoDeposito MDZ, OrdenesPreparacion [2033], Renglones: BDS-6002 A-01-4 Cantidad 12, Estado Cumplida
-    - Mercaderias.json:
-        - BDS-6002 en MDZ: ya no tiene la ubicación A-01-4 (pallet PAL-000014), CantidadFisica 18, CantidadComprometida 0, CantidadDisponible 18
-    - OrdenesEntrega.json:
-        - Nuevo registro: Numero 3032, NumeroOrdenPreparacion 2033, CantidadPaquetes 12, Estado Despachada
-    - ServiciosAFacturar.json:
-        - Nuevo registro: Numero 6032, NumeroOrdenPreparacion 2033, CodigoCliente CLI-005, CodigoDeposito MDZ, Modalidad PaletCerrado, Detalle: BDS-6002 Cantidad 12, Estado PendienteDeFacturar
-    - RemitosEntrega.json:
-        - Nuevo registro: Numero 5003, NombreTransportista Martin Sosa, DniTransportista 35444555, OrdenesEntrega [3032], Estado Firmado
+    -OrdenesRecepcion.json:
+        -Registro 1064: CodigoCliente CLI-005, Estado Cumplida, Items: BDS-6001 CantidadContada 20 y BDS-6002 CantidadContada 10, los dos con CodigoPallet PAL-000020 y Asignaciones en A-02-2
+    -OrdenesPreparacion.json:
+        -Registro 2033: CodigoCliente CLI-005, CodigoDeposito MDZ, Modalidad PaletCerrado, Renglones: BDS-6001 Cantidad 20 y BDS-6002 Cantidad 10, Estado Cumplida
+    -OrdenesSeleccion.json:
+        -Registro 1014: CodigoDeposito MDZ, OrdenesPreparacion [2033], Renglones: BDS-6001 A-02-2 Cantidad 20 y BDS-6002 A-02-2 Cantidad 10, Estado Cumplida
+    -Mercaderias.json:
+        -No queda ninguna ubicación con CodigoPallet PAL-000020
+        -BDS-6001 en MDZ: sin la ubicación A-02-2, A-01-1 Cantidad 36 y CodigoPallet null, CantidadFisica 60, CantidadComprometida 0, CantidadDisponible 60
+        -BDS-6002 en MDZ: sin la ubicación A-02-2, A-01-2 Cantidad 18 y CodigoPallet null, CantidadFisica 30, CantidadComprometida 0, CantidadDisponible 30
+    -OrdenesEntrega.json:
+        -Nuevo registro: Numero 3032, NumeroOrdenPreparacion 2033, CantidadPaquetes 1, Estado Despachada
+    -ServiciosAFacturar.json:
+        -Nuevo registro: Numero 6032, NumeroOrdenPreparacion 2033, CodigoCliente CLI-005, CodigoDeposito MDZ, Modalidad PaletCerrado, Detalle: BDS-6001 Cantidad 20 y BDS-6002 Cantidad 10, CantidadUnidades 30, Estado PendienteDeFacturar
+    -RemitosEntrega.json:
+        -Nuevo registro: Numero 5003, NombreTransportista Martin Sosa, DniTransportista 35444555, OrdenesEntrega [3032], Estado Firmado

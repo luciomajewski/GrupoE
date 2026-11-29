@@ -1,30 +1,118 @@
 - Iniciar el sistema
+- Presionar "1. Recepción de mercadería"
+- Cliente: Bazar del Sol
+- N° Remito: 0000100099999
+- Transportista: Andes Logistica
+- Nombre y Apellido: Juan Perez
+- Patente: AB123CD
+- Marcar "Pallet armado por el cliente"
+- Verificar: Pallet: PAL-000020
+- SKU / Código: BDS-6001
+- Cant. Contada: 20
+- Cant. Remito: 20
+- Presionar "+ Agregar ítem"
+- SKU / Código: BDS-6002
+- Cant. Contada: 10
+- Cant. Remito: 10
+- Presionar "+ Agregar ítem"
+- Verificar: Detalle de mercadería recibida:
+    - BDS-6001 | Juego de vasos x 6 | 20 | 20 | PAL-000020
+    - BDS-6002 | Sartén antiadherente 24 cm | 10 | 10 | PAL-000020
+- Presionar "Confirmar Recepción"
+- Verificar: mensaje "¿Confirma el registro de la recepción del remito N° 00001-00099999 del cliente Bazar del Sol?"
+- Presionar "Sí"
+- Verificar: mensaje "Orden de recepción N° 1064 registrada con éxito. Estado: Pendiente de almacenamiento
+  Cliente: Bazar del Sol - Remito N° 00001-00099999
+  Transportista: Andes Logistica - Chofer: Juan Perez - Patente: AB123CD"
+- Presionar "Aceptar"
+- Cerrar la pantalla
+- Presionar "2. Ingreso a stock"
+- N° Orden Recepción: 1064
+- Presionar "Buscar"
+- Verificar: Cliente / Origen: Bazar del Sol
+- Verificar: Ítems y SKUs a ubicar:
+    - BDS-6001 | Juego de vasos x 6 (pallet PAL-000020) | 20 | 20
+    - BDS-6002 | Sartén antiadherente 24 cm (pallet PAL-000020) | 10 | 10
+- SKU seleccionado: BDS-6001 - Juego de vasos x 6 (pallet PAL-000020)
+- Cantidad: 20
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 2
+- Presionar "Agregar ubicación"
+- SKU seleccionado: BDS-6002 - Sartén antiadherente 24 cm (pallet PAL-000020)
+- Cantidad: 10
+- Pasillo/Rack (X): A
+- Fila (Y): 02
+- Nivel/Altura (Z): 2
+- Presionar "Agregar ubicación"
+- Verificar: Ubicaciones asignadas:
+    - BDS-6001 | 20 | A - 02 - 2
+    - BDS-6002 | 10 | A - 02 - 2
+- Presionar "Confirmar ingreso"
+- Verificar: mensaje "Mercadería ingresada a stock con éxito"
+- Presionar "Aceptar"
+- Cerrar la pantalla
 - Presionar "1. Registrar orden de preparación"
 - Cliente: Bazar del Sol
 - Depósito: Mendoza
 - Modalidad de empaquetado: Palet cerrado
 - Verificar: Datos para el etiquetado no está visible.
-- Producto a retirar: Sartén antiadherente 24 cm
-- Cantidad: 2
+- Producto a retirar: Juego de vasos x 6
+- Cantidad: 81
 - Presionar "Agregar a la orden"
 - Verificar: mensaje "Error: Stock insuficiente"
 - Presionar "Aceptar"
-- Cantidad: 1
+- Producto a retirar: Juego de vasos x 6
+- Cantidad: 20
 - Presionar "Agregar a la orden"
-- Verificar: la orden muestra BDS-6002 | Sartén antiadherente 24 cm | 1 palets
+- Verificar: la orden:
+    - BDS-6001 | Juego de vasos x 6 | 20 unidades
 - Nombre: Martin Sosa
 - DNI: 35444555
 - Empresa de transporte: Andes Logistica
 - Presionar "Confirmar orden"
+- Verificar: mensaje "Error: no hay un pallet completo con exactamente los productos y cantidades de la orden. Pida el contenido completo de un pallet (uno por orden) o elija Fulfillment.
+  Pallets disponibles:
+  - BDS-6001 x 20 + BDS-6002 x 10
+  - BDS-6001 x 24
+  - BDS-6002 x 12"
+- Presionar "Aceptar"
+- Producto a retirar: Sartén antiadherente 24 cm
+- Cantidad: 10
+- Presionar "Agregar a la orden"
+- Verificar: la orden:
+    - BDS-6001 | Juego de vasos x 6 | 20 unidades
+    - BDS-6002 | Sartén antiadherente 24 cm | 10 unidades
+- Presionar "Confirmar orden"
 - Verificar: mensaje "Orden de preparación guardada con éxito"
 - Presionar "Aceptar"
 - Depósito: Mendoza
+- Modalidad de empaquetado: Palet cerrado
+- Producto a retirar: Juego de vasos x 6
+- Cantidad: 20
+- Presionar "Agregar a la orden"
+- Producto a retirar: Sartén antiadherente 24 cm
+- Cantidad: 10
+- Presionar "Agregar a la orden"
+- Nombre: Martin Sosa
+- DNI: 35444555
+- Empresa de transporte: Andes Logistica
+- Presionar "Confirmar orden"
+- Verificar: mensaje "Error: no hay un pallet completo con exactamente los productos y cantidades de la orden. Pida el contenido completo de un pallet (uno por orden) o elija Fulfillment.
+  Pallets disponibles:
+  - BDS-6001 x 24
+  - BDS-6002 x 12"
+- Presionar "Aceptar"
+- Depósito: Mendoza
 - Modalidad de empaquetado: Fulfillment
+- Verificar: mensaje "Se cambió la modalidad de empaquetado, la orden actual ha sido reiniciada"
+- Presionar "Aceptar"
 - Verificar: Datos para el etiquetado está visible.
 - Producto a retirar: Juego de vasos x 6
 - Cantidad: 5
 - Presionar "Agregar a la orden"
-- Verificar: la orden muestra BDS-6001 | Juego de vasos x 6 | 5 unidades
+- Verificar: la orden:
+    - BDS-6001 | Juego de vasos x 6 | 5 unidades
 - Nombre: Martin Sosa
 - DNI: 35444555
 - Empresa de transporte: Andes Logistica
@@ -37,8 +125,8 @@
 - Finalizar
 - Verificar:
     -OrdenesPreparacion.json:
-        -Nuevo registro: Numero 2033, CodigoCliente CLI-005, CodigoDeposito MDZ, Modalidad PaletCerrado, Estado Pendiente, DniTransportista 35444555, Renglones: BDS-6002 Cantidad 12
+        -Nuevo registro: Numero 2033, CodigoCliente CLI-005, CodigoDeposito MDZ, Modalidad PaletCerrado, Estado Pendiente, DniTransportista 35444555, Renglones: BDS-6001 Cantidad 20 y BDS-6002 Cantidad 10
         -Nuevo registro: Numero 2034, CodigoCliente CLI-005, CodigoDeposito MDZ, Modalidad Fulfillment, Estado Pendiente, NombreDestinatario Laura Diaz, DniTransportista 35444555, Renglones: BDS-6001 Cantidad 5
     -Mercaderias.json:
-        -BDS-6002 en MDZ: CantidadComprometida 18, CantidadDisponible 18
-        -BDS-6001 en MDZ: CantidadComprometida 29, CantidadDisponible 55
+        -BDS-6001 en MDZ: A-02-2 Cantidad 20 y CodigoPallet PAL-000020, CantidadFisica 104, CantidadComprometida 49, CantidadDisponible 55
+        -BDS-6002 en MDZ: A-02-2 Cantidad 10 y CodigoPallet PAL-000020, CantidadFisica 46, CantidadComprometida 16, CantidadDisponible 30
